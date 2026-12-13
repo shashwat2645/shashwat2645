@@ -7,7 +7,7 @@
   <a href="https://www.linkedin.com/in/singhshashwat26"><img src="assets/link-linkedin.svg" width="158" alt="LinkedIn"></a>
   <a href="mailto:shashwats2604@gmail.com"><img src="assets/link-email.svg" width="158" alt="Email"></a>
   <a href="https://leetcode.com/u/shashwat_singh_2604/"><img src="assets/link-leetcode.svg" width="158" alt="LeetCode"></a>
-  <a href="https://github.com/shashwat2645"><img src="assets/link-github.svg" width="158" alt="GitHub"></a>
+  <a href="https://shashwat-portfolio-dev.netlify.app/"><img src="assets/link-portfolio.svg" width="158" alt="Portfolio"></a>
 </p>
 
 <p align="center"><img src="assets/h-about.svg" width="800" alt="SELECT * FROM about"></p>
@@ -42,18 +42,6 @@
   <img src="assets/project-lexfile.svg" width="398" alt="LexFile">
   <img src="assets/project-banking.svg" width="398" alt="Banking Transaction System">
   <a href="https://github.com/shashwat2645?tab=repositories&q=deadline"><img src="assets/project-guardian.svg" width="398" alt="Deadline Guardian AI"></a>
-</p>
-
-<p align="center"><img src="assets/h-proof.svg" width="800" alt="SELECT * FROM achievements"></p>
-
-<p align="center">
-  <img src="assets/ach-placement.svg" width="264" alt="Newgen · LTM">
-  <img src="assets/hack-vibe2ship.svg" width="264" alt="Vibe2Ship Hackathon">
-  <img src="assets/hack-isro.svg" width="264" alt="Bhartiya Antariksha Hackathon 2026">
-</p>
-
-<p align="center">
-  <img src="assets/certs.svg" width="800" alt="Certifications: Oracle, Anthropic, AWS Academy, Wipro TalentNext">
 </p>
 
 <p align="center"><img src="assets/h-activity.svg" width="800" alt="EXPLAIN ANALYZE activity"></p>

@@ -39,7 +39,7 @@ CFG = dict(
         ("linkedin", "LinkedIn", "in", "blue", "https://www.linkedin.com/in/singhshashwat26"),
         ("email", "Email", "@", "amber", "mailto:shashwats2604@gmail.com"),
         ("leetcode", "LeetCode", "LC", "coral", "https://leetcode.com/u/shashwat_singh_2604/"),
-        ("github", "GitHub", "gh", "mint", f"https://github.com/{USER}"),
+        ("portfolio", "Portfolio", "pf", "mint", "https://shashwat-portfolio-dev.netlify.app/"),
     ],
     about=[  # (text, style) - style None = body text, otherwise a palette colour (shown bold)
         ("Final-year CS (AI & ML) student at ", None), ("PSIT Kanpur", "white"),
@@ -470,7 +470,6 @@ def build_readme():
         im = img("project-%s.svg" % p["key"], HALF, p["title"])
         return '  <a href="%s">%s</a>' % (p["url"], im) if p.get("url") else "  " + im
     projs = "\n".join(proj(p) for p in CFG["projects"])
-    hacks = "\n".join("  " + img("%s.svg" % a[0], THIRD, a[2]) for a in CFG["achievements"])
     hdr = lambda k, alt: '<p align="center">%s</p>' % img("h-%s.svg" % k, W, alt)
     about_alt = build_about()[1].replace('"', "&quot;")
     hero_alt = "%s %s: backend engineer, Java and databases" % (CFG["first"], CFG["last"])
@@ -505,16 +504,6 @@ def build_readme():
 
 <p align="center">
 {projs}
-</p>
-
-{hdr("proof", "SELECT * FROM achievements")}
-
-<p align="center">
-{hacks}
-</p>
-
-<p align="center">
-  {img("certs.svg", W, "Certifications: Oracle, Anthropic, AWS Academy, Wipro TalentNext")}
 </p>
 
 {hdr("activity", "EXPLAIN ANALYZE activity")}
@@ -553,9 +542,6 @@ def main():
             save(f"stack-{name}.svg", build_stack(name, acc, rows, nrows))
     for n, p in enumerate(CFG["projects"], 1):
         save(f"project-{p['key']}.svg", build_project(n, p))
-    for stem, *rest in CFG["achievements"]:
-        save(f"{stem}.svg", build_ach(stem, *rest))
-    save("certs.svg", build_certs())
     for k, label, glyph, acc, _ in CFG["links"]:
         save(f"link-{k}.svg", build_pill(label, glyph, acc))
     save("footer.svg", build_footer())
