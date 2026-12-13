@@ -523,6 +523,10 @@ def build_readme():
   {img("stats.svg", W, "GitHub activity: contributions, streak, repositories and top languages")}
 </p>
 
+<p align="center">
+  {img("activity-graph.svg", W, "GitHub contribution graph over the last 30 days")}
+</p>
+
 {hdr("contact", "INSERT INTO connections VALUES ('you')")}
 
 <p align="center">

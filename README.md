@@ -62,6 +62,10 @@
   <img src="assets/stats.svg" width="800" alt="GitHub activity: contributions, streak, repositories and top languages">
 </p>
 
+<p align="center">
+  <img src="assets/activity-graph.svg" width="800" alt="GitHub contribution graph over the last 30 days">
+</p>
+
 <p align="center"><img src="assets/h-contact.svg" width="800" alt="INSERT INTO connections VALUES ('you')"></p>
 
 <p align="center">

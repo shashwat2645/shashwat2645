@@ -212,6 +212,87 @@ def render(gh, lc, user, updated, state="live"):
                    b)
 
 
+def _smooth_curve(pts):
+    """Catmull-Rom to cubic Bezier path with y clamped within [min_y, max_y] of pts."""
+    if len(pts) < 2:
+        return ""
+    min_y = min(y for _, y in pts)
+    max_y = max(y for _, y in pts)
+    d = [f"M{pts[0][0]:.1f},{pts[0][1]:.1f}"]
+    for idx in range(len(pts) - 1):
+        p0 = pts[max(idx - 1, 0)]
+        p1 = pts[idx]
+        p2 = pts[idx + 1]
+        p3 = pts[min(idx + 2, len(pts) - 1)]
+        c1x = p1[0] + (p2[0] - p0[0]) / 6.0
+        c1y = max(min_y, min(max_y, p1[1] + (p2[1] - p0[1]) / 6.0))
+        c2x = p2[0] - (p3[0] - p1[0]) / 6.0
+        c2y = max(min_y, min(max_y, p2[1] - (p3[1] - p1[1]) / 6.0))
+        d.append(f"C{c1x:.1f},{c1y:.1f} {c2x:.1f},{c2y:.1f} {p2[0]:.1f},{p2[1]:.1f}")
+    return " ".join(d)
+
+
+def render_activity_graph(gh, user, updated, state="live"):
+    H = 260
+    b = panel(W, H, 18)
+    x0 = i + 28
+    b += text(x0, i + 34, f"{user}'s Contribution Graph", 15, "mint", "s", 700)
+    note = {"live": f"-- last 30 days · refreshed {updated}",
+            "empty": "-- awaiting first run: Actions › Update stats › Run workflow"}[state]
+    b += text(W - i - 28, i + 34, note, 11, "mute", "m", 400, "end")
+
+    gx0, gx1 = i + 72, W - i - 28
+    gy0, gy1 = i + 62, H - i - 48
+    gw, gh_px = gx1 - gx0, gy1 - gy0
+
+    days = (gh or {}).get("days", [])[-31:]
+    counts = [n for _, n in days] if days else [0] * 31
+    raw_max = max(counts) if counts else 0
+    step = max(1, math.ceil(max(raw_max, 4) / 4))
+    ymax = step * 4
+
+    # Y-axis gridlines and labels
+    for k in range(5):
+        val = k * step
+        yy = gy1 - (val / ymax) * gh_px
+        b += f'<line x1="{gx0}" y1="{yy:.1f}" x2="{gx1}" y2="{yy:.1f}" stroke="{col("line")}" stroke-width="1" stroke-dasharray="3 3"/>'
+        b += text(gx0 - 10, round(yy + 4, 1), str(val), 10.5, "mute", "m", 400, "end")
+
+    yc = (gy0 + gy1) / 2
+    b += f'<text class="m" x="{i + 24}" y="{yc:.1f}" font-size="11" font-weight="500" fill="{col("dim")}" text-anchor="middle" transform="rotate(-90 {i + 24} {yc:.1f})">Contributions</text>'
+
+    # X-axis labels & points
+    n_pts = len(counts)
+    pts = []
+    for idx, c in enumerate(counts):
+        px = gx0 + (idx / max(n_pts - 1, 1)) * gw
+        py = gy1 - (c / ymax) * gh_px
+        pts.append((px, py))
+        if idx % 2 == 0 or idx == n_pts - 1:
+            lbl = days[idx][0][-2:].lstrip("0") or "0" if days else str(idx + 1)
+            b += text(round(px, 1), gy1 + 18, lbl, 10, "mute", "m", 400, "middle")
+
+    b += text((gx0 + gx1) / 2, H - i - 12, "Days", 11, "dim", "m", 500, "middle")
+
+    if days:
+        line_d = _smooth_curve(pts)
+        area_d = f"{line_d} L{pts[-1][0]:.1f},{gy1:.1f} L{pts[0][0]:.1f},{gy1:.1f} Z"
+        b += f'<path d="{area_d}" fill="url(#areaGrad)"/>'
+        b += f'<path d="{line_d}" fill="none" stroke="{col("mint")}" stroke-width="2.5" stroke-linecap="round"/>'
+        for px, py in pts:
+            b += f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3" fill="{col("mint")}" stroke="{col("bg0")}" stroke-width="1.5"/>'
+    else:
+        b += text((gx0 + gx1) / 2, yc + 4, "— awaiting data —", 12, "mute", "m", 400, "middle")
+
+    defs = (f'<linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">'
+            f'<stop offset="0" stop-color="{col("mint")}" stop-opacity="0.45"/>'
+            f'<stop offset="1" stop-color="{col("mint")}" stop-opacity="0.02"/>'
+            f'</linearGradient>')
+    return svg_doc(W, H, "GitHub contribution graph",
+                   "Daily contribution area graph over the last 30 days." if gh else "Contribution graph pending first run.",
+                   b, defs=defs)
+
+
 def heat(level):
     if not level:
         return "#141C36"
@@ -222,18 +303,27 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--empty", action="store_true")
     ap.add_argument("--demo", metavar="PATH")
+    ap.add_argument("--graph-only", action="store_true")
     a = ap.parse_args()
     user = os.environ.get("GH_USER", "shashwat2645")
     out = ROOT / "assets" / "stats.svg"
+    graph_out = ROOT / "assets" / "activity-graph.svg"
     today = dt.date.today().isoformat()
 
     if a.empty:
-        out.write_text(render(None, None, user, today, "empty"), encoding="utf-8")
-        print("wrote placeholder", out)
+        if not a.graph_only:
+            out.write_text(render(None, None, user, today, "empty"), encoding="utf-8")
+            print("wrote placeholder", out)
+        graph_out.write_text(render_activity_graph(None, user, today, "empty"), encoding="utf-8")
+        print("wrote placeholder", graph_out)
         return
     if a.demo:
         gh, lc = demo_data()
-        pathlib.Path(a.demo).write_text(render(gh, lc, user, today), encoding="utf-8")
+        p = pathlib.Path(a.demo)
+        if a.graph_only:
+            p.write_text(render_activity_graph(gh, user, today), encoding="utf-8")
+        else:
+            p.write_text(render(gh, lc, user, today), encoding="utf-8")
         print("wrote demo", a.demo)
         return
 
@@ -242,8 +332,11 @@ def main():
         sys.exit("GH_TOKEN is not set")
     gh = fetch_github(user, token)
     lc = fetch_leetcode(os.environ["LEETCODE_USER"]) if os.environ.get("LEETCODE_USER") else None
-    out.write_text(render(gh, lc, user, today), encoding="utf-8")
-    print("wrote", out)
+    if not a.graph_only:
+        out.write_text(render(gh, lc, user, today), encoding="utf-8")
+        print("wrote", out)
+    graph_out.write_text(render_activity_graph(gh, user, today), encoding="utf-8")
+    print("wrote", graph_out)
 
 
 if __name__ == "__main__":
